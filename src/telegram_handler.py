@@ -59,13 +59,35 @@ class TelegramNewsBot:
         await self.send_long_message(context.bot, update.effective_chat.id, result)
 
     async def send_long_message(self, bot, chat_id, text):
-        """Split message if it exceeds Telegram's limit"""
+        """Split message on newlines to avoid cutting HTML tags in the middle."""
         if len(text) <= self.chunk_size:
             await bot.send_message(chat_id=chat_id, text=text, parse_mode='HTML')
-        else:
-            chunks = [text[i:i+self.chunk_size] for i in range(0, len(text), self.chunk_size)]
-            for i, chunk in enumerate(chunks):
-                await bot.send_message(chat_id=chat_id, text=f"(Phần {i+1})\n{chunk}", parse_mode='HTML')
+            return
+
+        lines = text.split('\n')
+        chunks = []
+        current = []
+        current_len = 0
+
+        for line in lines:
+            # +1 for the newline character we'll add back
+            line_len = len(line) + 1
+            if current_len + line_len > self.chunk_size and current:
+                chunks.append('\n'.join(current))
+                current = []
+                current_len = 0
+            current.append(line)
+            current_len += line_len
+
+        if current:
+            chunks.append('\n'.join(current))
+
+        for i, chunk in enumerate(chunks):
+            await bot.send_message(
+                chat_id=chat_id,
+                text=f"(Phần {i+1}/{len(chunks)})\n{chunk}",
+                parse_mode='HTML'
+            )
 
     async def push_daily_briefing(self, bot):
         """Method to be called by the scheduler"""

@@ -14,37 +14,49 @@ class NewsAgent:
         self.summarization_prompt = self._load_prompt("summarization.txt")
         
     def _safe_html(self, text):
-        """Escape all HTML except for specific tags allowed by Telegram, using regex placeholders"""
+        """Escape all HTML except for specific tags allowed by Telegram.
+        
+        Strategy: use a single re.sub pass to extract all tags, classify them
+        as allowed or not, escape the rest, then restore allowed tags.
+        """
         if not text:
             return ""
+
+        # Pattern for <a> with a non-empty, valid href
+        _VALID_HREF = re.compile(r'<a\s+href="(https?://[^"]+)"\s*>', re.IGNORECASE)
+        # Pattern for ANY <a ...> tag (to catch malformed ones like <a href=""> or <a >)
+        _ANY_A_OPEN = re.compile(r'<a(?:\s[^>]*)?>',  re.IGNORECASE)
         
-        # 1. Define allowed tag patterns
-        # We only protect what we explicitly use: b, i, a (with href), pre
-        tag_patterns = [
-            r'<b>', r'</b>', r'<i>', r'</i>', r'<pre>', r'</pre>',
-            r'<a href="[^"]+">', r'</a>'
-        ]
-        
-        placeholders = {}
-        processed_text = text
-        
-        # 2. Replace real tags with unique markers
-        for i, pattern in enumerate(tag_patterns):
-            matches = re.finditer(pattern, text, re.IGNORECASE)
-            for m in matches:
-                tag = m.group()
-                placeholder = f"__TAG_PLACEHOLDER_{i}_{hash(tag)}__"
-                placeholders[placeholder] = tag
-                processed_text = processed_text.replace(tag, placeholder)
-        
-        # 3. Escape all remaining characters (especially <, >, &)
-        processed_text = html.escape(processed_text, quote=False)
-        
-        # 4. Restore the protected tags
-        for placeholder, original_tag in placeholders.items():
-            processed_text = processed_text.replace(html.escape(placeholder, quote=False), original_tag)
-            
-        return processed_text
+        # Step 1: Replace malformed/empty-href <a> tags with nothing (strip them)
+        def fix_a_tag(m):
+            """Keep only well-formed <a href="http..."> tags."""
+            if _VALID_HREF.fullmatch(m.group()):
+                return m.group()  # valid, keep as-is for step 2
+            return ""  # malformed – remove silently
+        text = _ANY_A_OPEN.sub(fix_a_tag, text)
+
+        # Step 2: Use a single-pass substitution.
+        # Find every HTML-like token; decide whether to keep or escape it.
+        ALLOWED = re.compile(
+            r'(<b>|</b>|<i>|</i>|<pre>|</pre>|<code>|</code>|</a>'
+            r'|<a\s+href="https?://[^"]+"\s*>)',
+            re.IGNORECASE
+        )
+        ANY_TAG = re.compile(r'<[^>]+>', re.IGNORECASE)
+
+        parts = []
+        last = 0
+        for m in ANY_TAG.finditer(text):
+            # Escape plain text before this tag
+            parts.append(html.escape(text[last:m.start()], quote=False))
+            tag = m.group()
+            if ALLOWED.fullmatch(tag):
+                parts.append(tag)          # keep allowed tag verbatim
+            else:
+                parts.append(html.escape(tag, quote=False))  # escape unknown tags
+            last = m.end()
+        parts.append(html.escape(text[last:], quote=False))
+        return "".join(parts)
         
     def setup_llm(self):
         api_key = config.get_env("LLM_API_KEY") or config.get_env("GEMINI_API_KEY")
