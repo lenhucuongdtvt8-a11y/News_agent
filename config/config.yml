@@ -1,0 +1,35 @@
+llm:
+  model: "openai/gpt-oss-120b"
+  base_url: "https://netmind.viettel.vn/codev"
+  temperature: 0.2
+  max_output_tokens: 1024
+
+scheduler:
+  daily_briefing_time: "10:10"
+  timezone: "Asia/Ho_Chi_Minh"
+
+storage:
+  db_path: "data/news_agent.db"
+  buffer_days: 7
+  event_key_days: 3
+
+ranking:
+  priority_keywords:
+    - "AI"
+    - "Artificial Intelligence"
+    - "6G"
+    - "Bán dẫn"
+    - "Semiconductor"
+    - "Quantum Computing"
+    - "Cybersecurity"
+    - "Blockchain"
+    - "IoT"
+    - "Cloud Computing"
+  min_heuristic_score: 10
+
+crawler:
+  sources_file: "netmind_news_template_clml_2512025.xlsx"
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+
+telegram:
+  chunk_size: 4000

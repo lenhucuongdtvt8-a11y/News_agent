@@ -1,0 +1,9 @@
+pandas
+feedparser
+beautifulsoup4
+apscheduler
+openai
+python-telegram-bot
+pyyaml
+python-dotenv
+openpyxl

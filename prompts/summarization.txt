@@ -1,0 +1,22 @@
+Hãy đóng vai một biên tập viên tin tức công nghệ lão luyện. Hãy tóm tắt tin tức dưới đây một cách CỰC KỲ CÔ ĐỌNG (5-7 dòng) theo định dạng HTML để hiển thị đẹp trên Telegram:
+
+<b>🚀 [TIÊU ĐỀ VIẾT HOA TOÀN BỘ]</b>
+<i>Nguồn: {{source}}</i>
+
+[Nội dung tóm tắt siêu cô đọng. Chỉ tập trung vào 2-3 điểm đắt giá nhất, thông số kỹ thuật cốt lõi và tác động quan trọng. Sử dụng các dấu gạch đầu dòng (•) nếu cần. Phong cách súc tích, chuyên nghiệp.]
+
+🔗 <a href="{{link}}">Xem chi tiết tại đây</a>
+
+LƯU Ý QUAN TRỌNG:
+1. Độ dài PHẢI ngắn gọn (5-7 dòng), không lan man.
+2. Tiêu đề PHẢI viết hoa toàn bộ và nằm trong thẻ <b>.
+3. Nguồn tin nằm trong thẻ <i>.
+4. KHÔNG sử dụng thẻ <br>, hãy sử dụng xuống dòng bình thường.
+5. Sử dụng tiếng Việt chuẩn, tinh tế.
+5. Nếu snippet thiếu, hãy dùng kiến thức chuyên môn để tóm lược ý chính nhất.
+
+Thông tin đầu vào:
+Tiêu đề: {{title}}
+Nguồn: {{source}}
+Nội dung bổ trợ: {{content}}
+Link: {{link}}

@@ -1,0 +1,29 @@
+# .ai-rules
+
+## QUY TẮC BẤT BIẾN
+
+### 1. ĐỌC AI_MEMORY TRƯỚC
+Luôn đọc `AI_MEMORY.md` trước khi thực hiện bất kỳ thay đổi nào để nắm bắt bối cảnh và các quyết định cốt lõi.
+
+### 2. CẬP NHẬT SAU KHI LÀM XONG
+Cập nhật `AI_MEMORY.md` khi hoàn thành một tính năng mới hoặc thay đổi một quyết định thiết kế quan trọng.
+
+### 3. KHÔNG TỰ ĐỔI KIẾN TRÚC
+Tuân thủ mô hình Modular hiện có. Không thay đổi phương thức xếp hạng 10 tin (ranking) hoặc định dạng hiển thị nếu không được yêu cầu.
+
+---
+
+## QUY TẮC RIÊNG CỦA DỰ ÁN
+
+### 4. ĐỊNH DẠNG TIN NHẮN
+Mọi bản tin trả về cho Telegram PHẢI đi qua hàm `_safe_html` để thoát các ký tự đặc biệt đảm bảo không lỗi parse.
+
+### 5. NGÔN NGỮ & PHONG CÁCH
+- Sử dụng tiếng Việt chuẩn.
+- Tóm tắt cực kỳ cô đọng (5-7 dòng), tập trung vào highlights và con số kỹ thuật.
+
+### 6. QUẢN LÝ PROMPT
+Toàn bộ logic prompts của AI phải nằm trong thư mục `prompts/` để dễ dàng bảo trì, không hard-code trong mã nguồn.
+
+### 7. NAMING CONVENTION
+Sử dụng `snake_case` cho tên hàm/biến và `PascalCase` cho tên Class trong Python.
